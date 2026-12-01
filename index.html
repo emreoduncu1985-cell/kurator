@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Küratör">
+    <meta name="theme-color" content="#121212">
+    <title>Küratör — Odak & Keşif</title>
+    <style>
+        /* ==========================================================================
+           1. DESIGN TOKENS & WARM EVENING PALETTE
+           ========================================================================== */
+        :root {
+            --bg-primary: #121212;
+            --bg-surface: #1C1C1E;
+            --bg-surface-hover: #252528;
+            --bg-elevated: #2C2C30;
+            --border-subtle: rgba(234, 230, 223, 0.08);
+            --border-accent: rgba(224, 169, 109, 0.35);
+            
+            --text-primary: #EAE6DF;
+            --text-secondary: #9A958E;
+            --text-muted: #68645E;
+            
+            --accent-amber: #E0A96D;
+            --accent-amber-soft: rgba(224, 169, 109, 0.14);
+            --accent-amber-hover: #EBB982;
+            --accent-green: #7BA889;
+            --accent-green-soft: rgba(123, 168, 137, 0.14);
+            --accent-red: #D17A7A;
+            
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-pill: 999px;
+            
+            --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+            --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.75);
+            --transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding-bottom: 48px;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           2. LAYOUT & HEADER
+           ========================================================================== */
+        .app-container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 20px 16px;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 22px;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-dot {
+            width: 9px;
+            height: 9px;
+            background-color: var(--accent-amber);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 12px var(--accent-amber);
+        }
+
+        .brand-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* ==========================================================================
+           3. BUTTONS & CONTROLS
+           ========================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: var(--transition);
+            user-select: none;
+        }
+
+        .btn:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: rgba(234, 230, 223, 0.18);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-amber);
+            color: #161412;
+            border-color: var(--accent-amber);
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-amber-hover);
+            border-color: var(--accent-amber-hover);
+        }
+
+        .btn-subtle {
+            background-color: transparent;
+            border-color: var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .btn-subtle:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-surface);
+        }
+
+        .btn-watched {
+            color: var(--accent-green);
+            border-color: rgba(123, 168, 137, 0.25);
+            background-color: var(--accent-green-soft);
+        }
+
+        .btn-watched:hover {
+            background-color: rgba(123, 168, 137, 0.24);
+        }
+
+        /* ==========================================================================
+           4. DURATION / ENERGY FILTER BAR
+           ========================================================================== */
+        .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .duration-pills {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+
+        .duration-pills::-webkit-scrollbar {
+            display: none;
+        }
+
+        .pill {
+            padding: 8px 16px;
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            font-weight: 500;
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .pill:hover {
+            color: var(--text-primary);
+            border-color: rgba(234, 230, 223, 0.18);
+        }
+
+        .pill.active {
+            background-color: var(--accent-amber-soft);
+            color: var(--accent-amber);
+            border-color: var(--border-accent);
+            font-weight: 600;
+        }
+
+        .stats-badge {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: var(--bg-surface);
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* ==========================================================================
+           5. CATEGORY CARDS GRID
+           ========================================================================== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        @media (min-width: 768px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .cards-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            /* Make the 5th card span gracefully or sit balanced */
+            .category-card:nth-child(4),
+            .category-card:nth-child(5) {
+                grid-column: span 1;
+            }
+        }
+
+        .category-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--shadow-card);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .category-card:hover {
+            border-color: rgba(224, 169, 109, 0.22);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .cat-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-amber);
+            background-color: var(--accent-amber-soft);
+            padding: 5px 10px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .duration-tag {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            background-color: var(--bg-elevated);
+            padding: 4px 9px;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+        }
+
+        .card-body {
+            margin-bottom: 18px;
+            flex-grow: 1;
+        }
+
+        .video-title {
+            font-size: 1.12rem;
+            font-weight: 650;
+            color: var(--text-primary);
+            line-height: 1.38;
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+
+        .video-channel {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .video-reason {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .primary-action-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+        }
+
+        .secondary-action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            padding: 9px 12px;
+            font-size: 1rem;
+        }
+
+        .btn-sm {
+            padding: 7px 10px;
+            font-size: 0.78rem;
+        }
+
+        .card-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .primary-action-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+        }
+
+        .secondary-action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 7px 10px;
+            font-size: 0.8rem;
+        }
+
+        /* Empty / All Watched State inside a Card */
+        .empty-card-state {
+            text-align: center;
+            padding: 20px 10px;
+            color: var(--text-secondary);
+        }
+
+        .empty-card-state p {
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+        }
+
+        /* ==========================================================================
+           6. MODALS (PLAYER, ADD VIDEO, SETTINGS)
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(8, 8, 9, 0.86);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-box {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 520px;
+            padding: 24px;
+            box-shadow: var(--shadow-modal);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .modal-title {
+            font-size: 1.15rem;
+            font-weight: 650;
+            color: var(--text-primary);
+        }
+
+        .close-btn {
+            background: var(--bg-elevated);
+            border: none;
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+            background: #3A3A3F;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent-amber);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-accent);
+            padding: 10px 18px;
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 2000;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .divider {
+            height: 1px;
+            background-color: var(--border-subtle);
+            margin: 18px 0;
+        }
+
+        .backup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- HEADER -->
+    <header>
+        <div class="brand">
+            <div class="brand-title">
+                <span class="brand-dot"></span> Küratör
+            </div>
+            <div class="brand-subtitle">Algoritmasız, bilinçli video seçkisi</div>
+        </div>
+        <div class="header-actions">
+            <button class="btn" onclick="shuffleAllCategories()" title="Tüm kategorilerde yeni video getir">
+                🎲 Tümünü Yenile
+            </button>
+            <button class="btn btn-subtle" onclick="openSettingsModal()" title="Havuz ve Yedekleme">
+                ⚙️
+            </button>
+        </div>
+    </header>
+
+    <!-- DURATION FILTER BAR -->
+    <section class="filter-section">
+        <div class="duration-pills" id="durationFilters">
+            <button class="pill active" data-duration="all" onclick="setDurationFilter('all')">Tümü</button>
+            <button class="pill" data-duration="short" onclick="setDurationFilter('short')">⚡ 5 Dk</button>
+            <button class="pill" data-duration="medium" onclick="setDurationFilter('medium')">☕ 15 Dk</button>
+            <button class="pill" data-duration="long" onclick="setDurationFilter('long')">🧠 30+ Dk</button>
+        </div>
+        <div class="stats-badge" id="poolStats">
+            Hazır
+        </div>
+    </section>
+
+    <!-- 5 CATEGORY CARDS -->
+    <main class="cards-grid" id="cardsGrid">
+        <!-- Cards rendered dynamically via JS -->
+    </main>
+</div>
+
+<!-- ==========================================================================
+     MODAL 3: POOL MANAGEMENT & BACKUP
+     ========================================================================== -->
+<div class="modal-backdrop" id="settingsModal" onclick="closeModalOnBackdrop(event, 'settingsModal')">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title">Havuz & Yedekleme Ayarları</div>
+            <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+        </div>
+        
+        <div id="settingsSummary" style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 14px;">
+            Yükleniyor...
+        </div>
+
+        <div class="form-group">
+            <button class="btn" style="width: 100%;" onclick="resetWatchedHistory()">
+                ↺ İzlendi Geçmişini Sıfırla (Tüm Videoları Geri Getir)
+            </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="form-label">Veri Yedekleme (JSON)</div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">
+            Eklediğin özel videoları ve izleme geçmişini cihazlar arasında taşımak için yedek alabilirsin.
+        </p>
+        <div class="backup-grid">
+            <button class="btn" onclick="exportBackup()">⬇ Yedeği İndir</button>
+            <label class="btn" style="cursor: pointer;">
+                ⬆ Yedek Yükle
+                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importBackup(event)">
+            </label>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST FEEDBACK -->
+<div class="toast" id="toast"></div>
+
+<script>
+    /* ==========================================================================
+       1. CATEGORIES & CURATED SEARCH QUERIES (HYBRID DISCOVERY ENGINE)
+       ========================================================================== */
+    const CATEGORIES = [
+        {
+            id: 'mind',
+            name: 'Zihin & Felsefe',
+            icon: '🏛️',
+            queries: [
+                'Stoicism practical exercises Marcus Aurelius',
+                'cognitive biases psychology explained',
+                'Carl Jung shadow work psychology explained',
+                'Arthur Schopenhauer philosophy of life',
+                'Alan Watts letting go mindfulness',
+                'Seneca on the shortness of life analysis',
+                'behavioral psychology decision making'
+            ]
+        },
+        {
+            id: 'polymath',
+            name: 'Polimat & Bilim',
+            icon: '⚙️',
+            queries: [
+                'Formula 1 aerodynamics explained engineering',
+                'how nuclear reactors work engineering',
+                '3Blue1Brown visual math intuition',
+                'Veritasium physics paradox explained',
+                'how jet engines work engineering',
+                'complex systems emergence explained',
+                'architecture engineering marvels explained'
+            ]
+        },
+        {
+            id: 'strategy',
+            name: 'Strateji & İletişim',
+            icon: '♟️',
+            queries: [
+                'Chris Voss negotiation tactics FBI',
+                'game theory prisoner dilemma real life',
+                'how to set healthy boundaries psychology',
+                'body language and charisma breakdown',
+                'mental models for better decision making',
+                'art of persuasion behavioral economics',
+                'Robert Greene power dynamics analysis'
+            ]
+        },
+        {
+            id: 'history',
+            name: 'Tarih & Makro Hikayeler',
+            icon: '🧭',
+            queries: [
+                'Wendover Productions logistics geopolitics',
+                'historical turning points documentary short',
+                'rise and fall of ancient civilizations',
+                'accidental inventions that changed history',
+                'geopolitics of geography explained',
+                'cold war espionage true stories',
+                'industrial revolution hidden stories'
+            ]
+        },
+        {
+            id: 'humor',
+            name: 'Kafa Boşaltma & Mizah',
+            icon: '🎭',
+            queries: [
+                'Conan O Brien best remotes',
+                'Ricky Gervais stand up best bits',
+                'Norm Macdonald best jokes compilation',
+                'The Office best cold opens',
+                'British panel shows funniest moments',
+                'Key and Peele best sketches',
+                'short animated comedy award winning'
+            ]
+        }
+    ];
+
+    const DURATION_LABELS = {
+        short: '⚡ ~5 Dk',
+        medium: '☕ ~15 Dk',
+        long: '🧠 30+ Dk'
+    };
+
+    /* ==========================================================================
+       2. DEFAULT CURATED POOL ("BAŞUCU HAVUZU" - 25 REAL VIDEOS)
+       ========================================================================== */
+    const DEFAULT_VIDEOS = [
+        // 1. Zihin & Felsefe
+        {
+            id: 'v_mind_1',
+            ytId: '5897dMWJiSM',
+            title: 'The Philosophy of Stoicism',
+            channel: 'TED-Ed',
+            category: 'mind',
+            duration: 'short',
+            reason: 'Stoacılığın temel taşlarını 5 dakikada berrak bir animasyonla özetliyor.'
+        },
+        {
+            id: 'v_mind_2',
+            ytId: 'w-HYZv6HzAs',
+            title: 'The Skill of Self Confidence',
+            channel: 'TEDx Talks (Dr. Ivan Joseph)',
+            category: 'mind',
+            duration: 'medium',
+            reason: 'Özgüvenin doğuştan gelen bir özellik değil, tekrar ile inşa edilen bir kas olduğunu anlatıyor.'
+        },
+        {
+            id: 'v_mind_3',
+            ytId: 'Hu4Yvq-g7_Y',
+            title: 'How to Get Your Brain to Focus',
+            channel: 'TEDx Talks (Chris Bailey)',
+            category: 'mind',
+            duration: 'medium',
+            reason: 'Aşırı uyaran çağında zihinsel berraklığı ve odaklanma kapasitesini geri kazanma rehberi.'
+        },
+        {
+            id: 'v_mind_4',
+            ytId: '1i9OktVsTWo',
+            title: 'Stoicism: Become Undefeatable',
+            channel: 'Einzelgänger',
+            category: 'mind',
+            duration: 'medium',
+            reason: 'Kontrol edemediğimiz olaylar karşısında içsel sarsılmazlık geliştirmenin pratik yolları.'
+        },
+        {
+            id: 'v_mind_5',
+            ytId: 'v80NdZVw180',
+            title: 'The Psychology of Self-Motivation',
+            channel: 'TEDx Talks (Scott Geller)',
+            category: 'mind',
+            duration: 'long',
+            reason: 'İçsel motivasyonun arkasındaki psikolojik dinamikleri derinlemesine ele alıyor.'
+        },
+
+        // 2. Polimat & Bilim
+        {
+            id: 'v_poly_1',
+            ytId: 'MBRqu0YOH14',
+            title: 'Optimistic Nihilism',
+            channel: 'Kurzgesagt – In a Nutshell',
+            category: 'polymath',
+            duration: 'short',
+            reason: 'Evrenin büyüklüğü karşısında anlam arayışına bilimsel ve ferahlatıcı bir bakış.'
+        },
+        {
+            id: 'v_poly_2',
+            ytId: 'aircAruvnKk',
+            title: 'But what is a neural network?',
+            channel: '3Blue1Brown',
+            category: 'polymath',
+            duration: 'medium',
+            reason: 'Yapay sinir ağlarının matematiğini görsel sezgiyle en iyi anlatan başyapıtlardan biri.'
+        },
+        {
+            id: 'v_poly_3',
+            ytId: 'pFAknD_9U7c',
+            title: 'The Riddle That Seems Impossible Even If You Know The Answer',
+            channel: 'Veritasium',
+            category: 'polymath',
+            duration: 'medium',
+            reason: 'Olasılık teorisi ve döngü mantığının sezgilerimizi nasıl alt ettiğini kanıtlıyor.'
+        },
+        {
+            id: 'v_poly_4',
+            ytId: 'Q4gsvJvRj0s',
+            title: 'How Formula 1 Aerodynamics Work',
+            channel: 'Chain Bear',
+            category: 'polymath',
+            duration: 'medium',
+            reason: 'F1 araçlarını yere yapıştıran hava akımı ve kanat mühendisliğinin yalın analizi.'
+        },
+        {
+            id: 'v_poly_5',
+            ytId: 'ovJcsL7vyrk',
+            title: 'This equation will change how you see the world (Chaos Theory)',
+            channel: 'Veritasium',
+            category: 'polymath',
+            duration: 'long',
+            reason: 'Kaos teorisi ve kelebek etkisinin doğadaki sistemleri nasıl yönettiğini gösteriyor.'
+        },
+
+        // 3. Strateji & İletişim
+        {
+            id: 'v_strat_1',
+            ytId: 'mScpHTIi-kM',
+            title: 'What Game Theory Reveals About Life, The Universe, and Everything',
+            channel: 'Veritasium',
+            category: 'strategy',
+            duration: 'long',
+            reason: 'Güven, işbirliği ve stratejik karar almanın oyun teorisindeki evrensel kuralları.'
+        },
+        {
+            id: 'v_strat_2',
+            ytId: 'guZa7mQV1l0',
+            title: 'Never Split the Difference | Chris Voss',
+            channel: 'Talks at Google',
+            category: 'strategy',
+            duration: 'long',
+            reason: 'Eski FBI baş müzakerecisinden günlük hayatta ve işte kullanılabilecek taktiksel empati teknikleri.'
+        },
+        {
+            id: 'v_strat_3',
+            ytId: 'eIho2S0ZahI',
+            title: 'How to speak so that people want to listen',
+            channel: 'TED (Julian Treasure)',
+            category: 'strategy',
+            duration: 'medium',
+            reason: 'Ses tonu, vurgu ve iletişimde güven inşa etmenin en etkili prensipleri.'
+        },
+        {
+            id: 'v_strat_4',
+            ytId: 'c_Eutci7ack',
+            title: 'The Prisoner’s Dilemma & Nash Equilibrium',
+            channel: 'TED-Ed',
+            category: 'strategy',
+            duration: 'short',
+            reason: 'Karşılıklı çıkar çatışmalarında rasyonel stratejinin nasıl kurulduğunu 5 dakikada anlatıyor.'
+        },
+        {
+            id: 'v_strat_5',
+            ytId: 'arj7oStGLkU',
+            title: 'Inside the mind of a master procrastinator',
+            channel: 'TED (Tim Urban)',
+            category: 'strategy',
+            duration: 'medium',
+            reason: 'Erteleme alışkanlığının arkasındaki karar mekanizmasını ve panik canavarını mizahi bir dille çözümlüyor.'
+        },
+
+        // 4. Tarih & Makro Hikayeler
+        {
+            id: 'v_hist_1',
+            ytId: '2lAe1cqCOXo',
+            title: 'The Geography of Europe’s Rivers',
+            channel: 'Wendover Productions',
+            category: 'history',
+            duration: 'medium',
+            reason: 'Coğrafya ve nehir ağlarının Avrupa’nın ekonomik ve tarihi kaderini nasıl çizdiğini gösteriyor.'
+        },
+        {
+            id: 'v_hist_2',
+            ytId: 'xuCn8ux2gbs',
+            title: 'history of the entire world, i guess',
+            channel: 'bill wurtz',
+            category: 'history',
+            duration: 'medium',
+            reason: 'Büyük Patlama’dan modern dünyaya insanlık tarihinin en zeki ve tempolu özeti.'
+        },
+        {
+            id: 'v_hist_3',
+            ytId: 'f02Ptvs429I',
+            title: 'How Containerization Shaped the Modern World',
+            channel: 'RealLifeLore',
+            category: 'history',
+            duration: 'medium',
+            reason: 'Standart bir çelik kutunun küresel ticareti ve jeopolitiği nasıl baştan yarattığının hikayesi.'
+        },
+        {
+            id: 'v_hist_4',
+            ytId: 'vn3e37VWc0k',
+            title: 'The Silk Road: Connecting the Ancient World',
+            channel: 'TED-Ed',
+            category: 'history',
+            duration: 'short',
+            reason: 'İpek Yolu’nun sadece ticaret değil fikir ve teknoloji transferi açısından yarattığı devrim.'
+        },
+        {
+            id: 'v_hist_5',
+            ytId: '632CHPouPFg',
+            title: 'The Rise and Fall of the Roman Empire',
+            channel: 'Kings and Generals',
+            category: 'history',
+            duration: 'long',
+            reason: 'Büyük imparatorlukların yükseliş ve çöküş mekanizmalarını anlamak için kapsamlı bir analiz.'
+        },
+
+        // 5. Kafa Boşaltma & Mizah
+        {
+            id: 'v_hum_1',
+            ytId: '8wLCmCACdcI',
+            title: 'Conan Joins Jordan Schlansky For Coffee',
+            channel: 'Team Coco',
+            category: 'humor',
+            duration: 'short',
+            reason: 'Conan O’Brien ve takıntılı yapımcısı Jordan arasındaki efsanevi absürt diyalog.'
+        },
+        {
+            id: 'v_hum_2',
+            ytId: 'Dd7FixvoKBw',
+            title: 'Substitute Teacher - Key & Peele',
+            channel: 'Comedy Central',
+            category: 'humor',
+            duration: 'short',
+            reason: 'Zamanlaması ve oyunculuğuyla modern skeç komedisinin zirve noktalarından biri.'
+        },
+        {
+            id: 'v_hum_3',
+            ytId: 'gO8N3L_aERg',
+            title: 'Fire Drill - The Office US',
+            channel: 'The Office',
+            category: 'humor',
+            duration: 'short',
+            reason: 'Sitcom tarihinin en kaotik ve kusursuz kurgulanmış açılış sahnesi.'
+        },
+        {
+            id: 'v_hum_4',
+            ytId: '4nUHeWCxqXQ',
+            title: 'James Acaster’s Classic Bake Off Breakdown',
+            channel: 'Channel 4',
+            category: 'humor',
+            duration: 'short',
+            reason: 'İngiliz kuru mizahının ve çaresizliğin en saf, en komik hali.'
+        },
+        {
+            id: 'v_hum_5',
+            ytId: 'l9_3_36t-kQ',
+            title: 'Conan Without Borders: Italy',
+            channel: 'Team Coco',
+            category: 'humor',
+            duration: 'long',
+            reason: 'Günün bütün yorgunluğunu unutturacak kültür çatışması ve doğaçlama mizah şöleni.'
+        }
+    ];
+
+    /* ==========================================================================
+       3. STATE MANAGEMENT (LOCALSTORAGE)
+       ========================================================================== */
+    const STORAGE_KEYS = {
+        CUSTOM_VIDEOS: 'kurator_custom_videos_v1',
+        WATCHED_IDS: 'kurator_watched_ids_v1',
+        BROKEN_IDS: 'kurator_broken_ids_v1'
+    };
+
+    let state = {
+        customVideos: [],
+        watchedIds: [],
+        brokenIds: [],
+        activeDuration: 'all', // 'all' | 'short' | 'medium' | 'long'
+        currentSelection: {},  // { mind: videoObj, polymath: videoObj, ... }
+        activePlayerVideo: null
+    };
+
+    function loadState() {
+        try {
+            const savedCustom = localStorage.getItem(STORAGE_KEYS.CUSTOM_VIDEOS);
+            const savedWatched = localStorage.getItem(STORAGE_KEYS.WATCHED_IDS);
+            const savedBroken = localStorage.getItem(STORAGE_KEYS.BROKEN_IDS);
+            state.customVideos = savedCustom ? JSON.parse(savedCustom) : [];
+            state.watchedIds = savedWatched ? JSON.parse(savedWatched) : [];
+            state.brokenIds = savedBroken ? JSON.parse(savedBroken) : [];
+        } catch (e) {
+            console.error('Veri yükleme hatası:', e);
+            state.customVideos = [];
+            state.watchedIds = [];
+            state.brokenIds = [];
+        }
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_VIDEOS, JSON.stringify(state.customVideos));
+            localStorage.setItem(STORAGE_KEYS.WATCHED_IDS, JSON.stringify(state.watchedIds));
+            localStorage.setItem(STORAGE_KEYS.BROKEN_IDS, JSON.stringify(state.brokenIds));
+        } catch (e) {
+            showToast('Tarayıcı hafızasına kayıt yapılamadı.');
+        }
+    }
+
+    function getAllVideos() {
+        return [...state.customVideos, ...DEFAULT_VIDEOS].filter(v => !state.brokenIds.includes(v.id));
+    }
+
+    /* ==========================================================================
+       3.5 LIVE VIDEO AVAILABILITY CHECKER (OEMBED VERIFICATION)
+       ========================================================================== */
+    async function checkVideoExists(ytId) {
+        try {
+            const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${ytId}&format=json`);
+            return res.ok;
+        } catch (e) {
+            // Ağ hatası veya offline durumda videoyu silmemek için true döndür
+            return true;
+        }
+    }
+
+    async function verifyAndCleanPool(silent = true) {
+        // Tüm havuz yerine yalnızca o an ekranda görünen 5 videoyu hızlıca denetle (anlık yükleme için)
+        const visibleVideos = Object.values(state.currentSelection).filter(Boolean);
+        let removedCount = 0;
+
+        await Promise.all(visibleVideos.map(async (video) => {
+            const isValid = await checkVideoExists(video.ytId);
+            if (!isValid) {
+                removedCount++;
+                if (video.id.startsWith('custom_')) {
+                    state.customVideos = state.customVideos.filter(v => v.id !== video.id);
+                } else if (!state.brokenIds.includes(video.id)) {
+                    state.brokenIds.push(video.id);
+                }
+            }
+        }));
+
+        if (removedCount > 0) {
+            saveState();
+            CATEGORIES.forEach(cat => {
+                const current = state.currentSelection[cat.id];
+                const stillExists = current && getAllVideos().some(v => v.id === current.id);
+                if (!stillExists) {
+                    state.currentSelection[cat.id] = pickVideoForCategory(cat.id);
+                }
+            });
+            renderCards();
+            updateStatsBadge();
+            showToast(`🧹 ${removedCount} çalışmayan video değiştirildi`);
+        } else if (!silent) {
+            showToast('✓ Ekrandaki tüm videolar aktif');
+        }
+    }
+
+    /* ==========================================================================
+       4. CURATION & SELECTION ENGINE
+       ========================================================================== */
+    function getFilteredVideosForCategory(categoryId) {
+        const allInCat = getAllVideos().filter(v => v.category === categoryId);
+        
+        // 1. Öncelik: Seçili süre filtresindeki izlenmemiş videolar
+        let candidates = allInCat.filter(v => 
+            !state.watchedIds.includes(v.id) && 
+            (state.activeDuration === 'all' || v.duration === state.activeDuration)
+        );
+        if (candidates.length > 0) return candidates;
+
+        // 2. Yedek: O kategorideki herhangi bir süredeki izlenmemiş videolar
+        candidates = allInCat.filter(v => !state.watchedIds.includes(v.id));
+        if (candidates.length > 0) return candidates;
+
+        // 3. Son Çare (Hiç boş kalmaması için): Kategorideki tüm videolar (tekrar izleme havuzu)
+        return allInCat;
+    }
+
+    function pickVideoForCategory(categoryId, excludeId = null) {
+        let candidates = getFilteredVideosForCategory(categoryId);
+        if (excludeId && candidates.length > 1) {
+            candidates = candidates.filter(v => v.id !== excludeId);
+        }
+        if (candidates.length === 0) return null;
+        return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function setDurationFilter(duration) {
+        state.activeDuration = duration;
+        document.querySelectorAll('#durationFilters .pill').forEach(pill => {
+            pill.classList.toggle('active', pill.dataset.duration === duration);
+        });
+        CATEGORIES.forEach(cat => {
+            state.currentSelection[cat.id] = pickVideoForCategory(cat.id);
+        });
+        renderCards();
+    }
+
+    function shuffleCategory(categoryId) {
+        const current = state.currentSelection[categoryId];
+        state.currentSelection[categoryId] = pickVideoForCategory(categoryId, current ? current.id : null);
+        renderCards();
+    }
+
+    function shuffleAllCategories() {
+        CATEGORIES.forEach(cat => {
+            const current = state.currentSelection[cat.id];
+            state.currentSelection[cat.id] = pickVideoForCategory(cat.id, current ? current.id : null);
+        });
+        renderCards();
+        showToast('🎲 Tüm kategoriler yenilendi');
+    }
+
+    function markAsWatched(videoId, categoryId) {
+        if (!state.watchedIds.includes(videoId)) {
+            state.watchedIds.push(videoId);
+            saveState();
+            showToast('✓ İzlendi olarak işaretlendi');
+        }
+        state.currentSelection[categoryId] = pickVideoForCategory(categoryId, videoId);
+        renderCards();
+    }
+
+    function openYouTubeDiscovery(categoryId) {
+        const cat = CATEGORIES.find(c => c.id === categoryId);
+        if (!cat || !cat.queries.length) return;
+        const randomQuery = cat.queries[Math.floor(Math.random() * cat.queries.length)];
+        const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(randomQuery)}`;
+        window.open(searchUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function updateStatsBadge() {
+        const badge = document.getElementById('poolStats');
+        if (!badge) return;
+        const all = getAllVideos();
+        const remaining = all.filter(v => !state.watchedIds.includes(v.id)).length;
+        badge.textContent = remaining > 0 ? `${remaining} yeni video` : `${all.length} klasik hazır`;
+    }
+
+    function renderCards() {
+        const grid = document.getElementById('cardsGrid');
+        if (!grid) return;
+
+        grid.innerHTML = CATEGORIES.map(cat => {
+            const video = state.currentSelection[cat.id];
+            if (!video) return '';
+
+            const isWatchedBefore = state.watchedIds.includes(video.id);
+            const isDifferentDuration = state.activeDuration !== 'all' && video.duration !== state.activeDuration;
+            const ytUrl = `https://www.youtube.com/watch?v=${video.ytId}`;
+
+            return `
+            <article class="category-card">
+                <div>
+                    <div class="card-header">
+                        <span class="cat-badge">${cat.icon} ${cat.name}</span>
+                        <span class="duration-tag">${DURATION_LABELS[video.duration] || ''}${isWatchedBefore ? ' • Tekrar' : ''}</span>
+                    </div>
+                    <div class="card-body">
+                        <h2 class="video-title">${video.title}</h2>
+                        <div class="video-channel">📺 ${video.channel}${isDifferentDuration ? ' • Alternatif süre' : ''}</div>
+                        <p class="video-reason">${video.reason}</p>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <div class="primary-action-row">
+                        <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                            ▶ YouTube'da İzle
+                        </a>
+                        <button class="btn btn-icon" onclick="shuffleCategory('${cat.id}')" title="Başka video getir">
+                            🎲
+                        </button>
+                    </div>
+                    <div class="secondary-action-row">
+                        <button class="btn btn-sm btn-watched" onclick="markAsWatched('${video.id}', '${cat.id}')">
+                            ${isWatchedBefore ? '↻ Sıradakini Getir' : '✓ İzlendi'}
+                        </button>
+                        <button class="btn btn-sm btn-subtle" onclick="openYouTubeDiscovery('${cat.id}')">
+                            🔍 Yeni Keşif
+                        </button>
+                    </div>
+                </div>
+            </article>`;
+        }).join('');
+
+        updateStatsBadge();
+    }
+
+    /* ==========================================================================
+       5. SETTINGS, BACKUP & UI HELPERS
+       ========================================================================== */
+    function openSettingsModal() {
+        const all = getAllVideos();
+        const watchedCount = state.watchedIds.length;
+        const summary = document.getElementById('settingsSummary');
+        if (summary) {
+            summary.textContent = `Havuzda toplam ${all.length} aktif video bulunuyor. Şimdiye kadar ${watchedCount} videoyu izlendi olarak işaretledin.`;
+        }
+        document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(event, modalId) {
+        if (event.target.id === modalId) {
+            closeModal(modalId);
+        }
+    }
+
+    function resetWatchedHistory() {
+        state.watchedIds = [];
+        saveState();
+        CATEGORIES.forEach(cat => {
+            state.currentSelection[cat.id] = pickVideoForCategory(cat.id);
+        });
+        renderCards();
+        closeModal('settingsModal');
+        showToast('↺ Tüm videolar havuza geri döndü');
+    }
+
+    function exportBackup() {
+        const data = {
+            watchedIds: state.watchedIds,
+            brokenIds: state.brokenIds,
+            customVideos: state.customVideos,
+            exportedAt: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kurator-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('⬇ Yedek dosyası indirildi');
+    }
+
+    function importBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (Array.isArray(parsed.watchedIds)) state.watchedIds = parsed.watchedIds;
+                if (Array.isArray(parsed.brokenIds)) state.brokenIds = parsed.brokenIds;
+                if (Array.isArray(parsed.customVideos)) state.customVideos = parsed.customVideos;
+                saveState();
+                CATEGORIES.forEach(cat => {
+                    state.currentSelection[cat.id] = pickVideoForCategory(cat.id);
+                });
+                renderCards();
+                closeModal('settingsModal');
+                showToast('⬆ Yedek başarıyla yüklendi');
+            } catch (err) {
+                showToast('⚠️ Geçersiz yedek dosyası');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    let toastTimeout;
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        CATEGORIES.forEach(cat => {
+            state.currentSelection[cat.id] = pickVideoForCategory(cat.id);
+        });
+        renderCards();
+        verifyAndCleanPool(true);
+    });
+</script>
+</body>
+</html>
